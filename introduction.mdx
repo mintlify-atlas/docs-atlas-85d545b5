@@ -1,0 +1,97 @@
+---
+title: "Lex Consultoría Despacho Frontend: An Overview"
+sidebarTitle: "Introduction"
+description: "Explore the Vue 3 + Quasar 2 SPA powering Lex Consultoría — a legal firm's client-facing portal and internal admin dashboard, built on Vite and Vue Router 4."
+---
+
+Lex Consultoría Despacho Frontend is a single-page application built for a legal consultancy firm. It bridges two distinct user experiences in one cohesive codebase: a polished public landing experience for prospective clients — complete with firm information and appointment booking — and a protected admin dashboard for internal operations. By combining Vue 3's Composition API, the Quasar 2 component framework, and a Vite-powered build pipeline, the application achieves fast load times, consistent UI patterns, and a maintainable structure that grows with the firm's needs.
+
+## Technology Stack
+
+The frontend is assembled from a carefully chosen set of modern tools. Each layer was selected to minimize friction between development, styling, and deployment.
+
+<CardGroup cols={2}>
+  <Card title="Vue 3" icon="vuejs" href="https://vuejs.org/">
+    Reactive, component-driven UI built on the Composition API and `<script setup>` patterns for predictable state management.
+  </Card>
+  <Card title="Quasar v2" icon="layer-group" href="https://quasar.dev/">
+    Enterprise-grade component library and CLI that handles theming, icon packs, plugins, and multi-target builds out of the box.
+  </Card>
+  <Card title="Vite" icon="bolt" href="https://vitejs.dev/">
+    Next-generation build tool offering near-instant hot-module replacement in development and optimized Rollup bundles in production.
+  </Card>
+  <Card title="Vue Router 4" icon="route" href="https://router.vuejs.org/">
+    Official router for Vue 3, configured in hash mode to enable deployment on any static host without server-side rewrite rules.
+  </Card>
+  <Card title="Axios" icon="plug" href="https://axios-http.com/">
+    Promise-based HTTP client registered as a Quasar boot file, exposing `$axios` and `$api` globally across all Vue components.
+  </Card>
+  <Card title="Line Awesome Icons" icon="icons" href="https://icons8.com/line-awesome">
+    SVG-based icon set loaded via `@quasar/extras`, providing over 1,400 scalable icons with no additional font requests.
+  </Card>
+</CardGroup>
+
+## Functional Areas
+
+The application is divided into two primary areas that share the same router and Axios instance but serve different audiences.
+
+### Public Landing Experience
+
+Unauthenticated visitors land on the start page (`/`) and can navigate to the "Who We Are" section (`/info_who_we_are`) to learn about the firm's practice areas, team, and values. Both routes are wrapped in `MainLayout.vue`, which renders the branded header with the Lex Consultoría logo and navigation bar. Users who do not yet have an account can register at `/signUp`, and returning clients sign in at `/signIn`.
+
+### Admin Dashboard
+
+Authenticated users with the appropriate role are granted access to `/dashboard`, a protected workspace for internal operations. The `validateUser` helper in `src/tools/User.js` reads role data from `localStorage` and returns the session token, enabling fine-grained, role-based permission checks before any API request is dispatched.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card
+    title="Landing Page"
+    icon="house"
+    href="/features/landing-page"
+  >
+    Start page and firm-information section served under `MainLayout.vue` with the branded header and responsive Quasar components.
+  </Card>
+  <Card
+    title="Appointment Booking"
+    icon="calendar-check"
+    href="/features/appointment-booking"
+  >
+    Client-facing flow that lets visitors request consultations, backed by API calls through the configured Axios instance.
+  </Card>
+  <Card
+    title="Admin Dashboard"
+    icon="gauge-high"
+    href="/features/admin-dashboard"
+  >
+    Role-gated workspace at `/dashboard` for firm staff to manage clients, appointments, and internal content.
+  </Card>
+  <Card
+    title="Authentication"
+    icon="lock"
+    href="/authentication"
+  >
+    Sign-up and sign-in pages with token-based sessions stored in `localStorage` and validated by `src/tools/User.js` helpers.
+  </Card>
+  <Card
+    title="API Integration"
+    icon="network-wired"
+    href="/api-integration"
+  >
+    Axios boot file registers a global `$api` instance pointing to the backend, with session-expiry redirects handled automatically.
+  </Card>
+  <Card
+    title="Routing"
+    icon="sitemap"
+    href="/routing"
+  >
+    Hash-mode Vue Router 4 configuration with lazy-loaded page chunks and a catch-all `ErrorNotFound` fallback route.
+  </Card>
+</CardGroup>
+
+## Backend Dependency
+
+<Note>
+  The frontend SPA communicates with a backend API server. During local development, the API is expected to be running at **`http://localhost:2101`**. Requests made before the backend is started will result in network errors in the browser console. Ensure the backend service is up before running `quasar dev`.
+</Note>

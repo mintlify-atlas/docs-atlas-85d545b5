@@ -1,0 +1,203 @@
+---
+title: "Environment and API Configuration for Despacho Frontend"
+sidebarTitle: "Environment"
+description: "How Lex Consultoría's frontend connects to the backend API, manages base URLs across environments, and injects runtime variables via Quasar's build.env and dotenv."
+---
+
+The Despacho Frontend communicates with its backend through Axios, which is initialized once at startup by the `src/boot/axios.js` boot file. Understanding where the API base URL lives — and how to change it per environment — is essential before deploying to staging or production. This page explains the current setup, its known inconsistency, and two patterns for proper environment-based configuration.
+
+---
+
+## How the Axios boot file works
+
+Quasar executes `src/boot/axios.js` before the Vue app mounts. The file creates a single shared Axios instance and registers it on Vue's global properties so every component can use `this.$api` (Options API) or import `{ api }` directly (Composition API).
+
+```js
+// src/boot/axios.js
+import { defineBoot } from '#q-app/wrappers'
+import axios from 'axios'
+
+// Be careful when using SSR for cross-request state pollution
+// due to creating a singleton instance here;
+// If any client changes this (global) instance, it might be a
+// good idea to move this instance creation inside of the
+// "export default () => {}" function below (which runs individually
+// for each client)
+const api = axios.create({ baseURL: 'https://api.example.com' })
+
+export default defineBoot(({ app }) => {
+  // for use inside Vue files (Options API) through this.$axios and this.$api
+  app.config.globalProperties.$axios = axios
+  app.config.globalProperties.$api = api
+})
+
+export { api }
+```
+
+The exported `api` instance is the recommended way to make requests in Composition API components:
+
+```js
+import { api } from 'src/boot/axios'
+
+const response = await api.get('/expedientes')
+```
+
+---
+
+## Current base URL mismatch
+
+<Warning>
+  The `baseURL` in `src/boot/axios.js` is set to `'https://api.example.com'` — a placeholder that does not point to a real server. Meanwhile, component-level `fetch()` calls throughout the project use `http://localhost:2101` directly (hardcoded). This means the shared `api` instance is effectively unused in those components. Before deploying, you must reconcile these two approaches by adopting a single, environment-driven base URL.
+</Warning>
+
+---
+
+## Changing the base URL
+
+### Option 1 — Edit the boot file directly
+
+The simplest approach for a single-environment setup is to update the `baseURL` string in `src/boot/axios.js`:
+
+```js
+const api = axios.create({ baseURL: 'http://localhost:2101' })
+```
+
+This works but requires a manual edit for every deployment target (local, staging, production), which is error-prone.
+
+### Option 2 — Quasar `build.env` injection (recommended)
+
+Quasar can inject environment variables at build time using the `build.env` key in `quasar.config.js`. Combined with `dotenv`, this gives you a clean, per-environment configuration without touching source files.
+
+**Step 1 — Add `build.env` to `quasar.config.js`:**
+
+```js
+// quasar.config.js
+import { defineConfig } from '#q-app/wrappers'
+import 'dotenv/config'
+
+export default defineConfig(() => {
+  return {
+    build: {
+      env: {
+        API_URL: process.env.API_URL || 'http://localhost:2101',
+      },
+      // … rest of build config
+    },
+  }
+})
+```
+
+**Step 2 — Update `src/boot/axios.js` to consume the variable:**
+
+```js
+const api = axios.create({ baseURL: process.env.API_URL })
+```
+
+**Step 3 — Create a `.env` file in the project root:**
+
+```ini
+# .env  (never commit secrets — add .env to .gitignore)
+API_URL=http://localhost:2101
+```
+
+Values in `build.env` are statically replaced by Vite at bundle time (similar to `define` in `vite.config.js`), so `process.env.API_URL` becomes an inline string in the production bundle.
+
+---
+
+## Environment files per deployment target
+
+Create one `.env` file per environment and load the right one in your CI/CD pipeline by setting the `API_URL` variable in the environment before running `quasar build`.
+
+<Tabs>
+  <Tab title="Local development (.env)">
+```ini
+API_URL=http://localhost:2101
+```
+  </Tab>
+  <Tab title="Staging (.env.staging)">
+```ini
+API_URL=https://api.staging.lexconsultoria.mx
+```
+  </Tab>
+  <Tab title="Production (.env.production)">
+```ini
+API_URL=https://api.lexconsultoria.mx
+```
+  </Tab>
+</Tabs>
+
+To load a specific file during build, pass the variable inline or source the file before running Quasar:
+
+```bash
+# Linux / macOS
+API_URL=https://api.staging.lexconsultoria.mx quasar build
+
+# Or using a .env file with dotenv-cli
+npx dotenv -e .env.staging -- quasar build
+```
+
+---
+
+## The `dotenv` dependency
+
+`dotenv` is already listed as a production dependency in `package.json` (`"dotenv": "^17.2.0"`). To activate it inside `quasar.config.js`, import it at the top of the file before reading `process.env`:
+
+```js
+import 'dotenv/config'
+// process.env.* values from .env are now available
+```
+
+<Note>
+  `dotenv` only reads from `.env` in the project root by default. Use `dotenv.config({ path: '.env.staging' })` if you need to load a non-default file programmatically inside `quasar.config.js`.
+</Note>
+
+---
+
+## Node version requirements
+
+The project's `package.json` declares the following engine constraints:
+
+<CardGroup cols={3}>
+  <Card title="Node.js" icon="server">
+    `^28 || ^26 || ^24 || ^22 || ^20 || ^18`
+    — Node 18 is the minimum supported version.
+  </Card>
+  <Card title="npm" icon="box">
+    `>= 6.13.4`
+    — Required to support the `postinstall` script and workspace features.
+  </Card>
+  <Card title="Yarn" icon="yarn">
+    `>= 1.21.1`
+    — Minimum Yarn classic version; Yarn Berry is untested with this project.
+  </Card>
+</CardGroup>
+
+---
+
+## Registry configuration
+
+If your organization uses a private npm registry or mirrors, check the project root for a `.npmrc` file. A typical entry looks like:
+
+```ini
+registry=https://registry.npmjs.org/
+```
+
+You can also scope private packages to a separate registry:
+
+```ini
+@lexconsultoria:registry=https://npm.lexconsultoria.mx/
+```
+
+Quasar CLI and its extras are published to the public npm registry, so no additional configuration is needed for standard installs.
+
+---
+
+## Summary of environment configuration touchpoints
+
+| File | Purpose |
+|------|---------|
+| `src/boot/axios.js` | Creates the shared Axios instance; set `baseURL` here |
+| `quasar.config.js` → `build.env` | Injects env variables as build-time constants |
+| `.env` | Local variable overrides; never commit secrets |
+| `package.json` → `engines` | Enforces Node/npm/Yarn version constraints |
+| `.npmrc` | Registry and scope configuration for npm |

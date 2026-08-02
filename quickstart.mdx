@@ -1,47 +1,136 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Quickstart: Run Lex Consultoría Frontend Locally"
+sidebarTitle: "Quickstart"
+description: "Clone the repo, install dependencies, and spin up the Quasar dev server in minutes — with exact commands for both npm and yarn workflows."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+Getting the Lex Consultoría Despacho Frontend running on your local machine takes fewer than five minutes. The project uses the Quasar CLI as its primary development and build tool, layered on top of Vite for lightning-fast module resolution. Follow the steps below from a fresh checkout to a live hot-reloading dev server, and then on to a production-ready distribution bundle.
 
 ## Prerequisites
 
-Before you begin, you must have:
+Before you begin, confirm that the following tools are available in your environment.
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+<CardGroup cols={3}>
+  <Card title="Node.js ≥ 18" icon="node-js" href="https://nodejs.org/">
+    Any active LTS release from Node 18 through Node 28 is supported, as declared in `package.json` `engines`.
+  </Card>
+  <Card title="npm ≥ 6.13.4 or Yarn ≥ 1.21.1" icon="box-open" href="https://docs.npmjs.com/">
+    Either package manager works. Use whichever your team standardizes on — all commands below show both variants.
+  </Card>
+  <Card title="Quasar CLI v2" icon="terminal" href="https://quasar.dev/start/quasar-cli">
+    The `@quasar/cli` global binary drives `quasar dev`, `quasar build`, and `quasar prepare`. Install it once per machine.
+  </Card>
+</CardGroup>
 
-## Get started
+<Warning>
+  Do not mix package managers in the same project. If you initialize with `yarn`, commit the `yarn.lock` file and use `yarn` for all subsequent installs. Using `npm install` in a Yarn-managed project will generate a conflicting `package-lock.json`.
+</Warning>
+
+## Installation Steps
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  ### Clone the repository
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+  Obtain a local copy of the source code from version control. Replace the URL below with your team's actual remote if it differs.
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+  ```bash
+  git clone https://github.com/fredy-rizo/despacho-frontend.git
+  cd despacho-frontend
+  ```
 
-    ```bash
-    your-cli start
+  ### Install project dependencies
+
+  Install all runtime and development dependencies declared in `package.json`. A `postinstall` hook automatically runs `quasar prepare` to generate the type-helper shims after installation completes.
+
+  <CodeGroup>
+    ```bash npm
+    npm install
     ```
-  </Step>
+
+    ```bash yarn
+    yarn
+    ```
+  </CodeGroup>
+
+  ### Install the Quasar CLI globally
+
+  The `quasar` binary must be available on your `PATH`. Install it globally once — it is shared across all Quasar projects on the machine and does not need to be re-installed per project.
+
+  ```bash
+  npm install -g @quasar/cli
+  ```
+
+  Verify the installation:
+
+  ```bash
+  quasar --version
+  ```
+
+  ### Start the development server
+
+  Launch the app in development mode. Quasar's dev server wraps Vite, providing hot-module replacement, Vue DevTools integration, and detailed error overlays. The `open: true` setting in `quasar.config.js` causes your default browser to open automatically once the server is ready.
+
+  ```bash
+  quasar dev
+  ```
+
+  The application will be available at `http://localhost:9000` (Quasar's default port) and the browser tab opens on its own. Edit any file under `src/` and the page updates instantly without a full reload.
+
+  <Note>
+    The SPA expects the backend REST API to be accessible at **`http://localhost:2101`**. Start the backend service before making any authenticated requests or the Axios calls will fail with a network error.
+  </Note>
+
+  ### Build for production
+
+  Compile and bundle the application for deployment. Quasar invokes Vite's production build, applies tree-shaking, and outputs the hashed static assets to the `dist/spa/` directory.
+
+  ```bash
+  quasar build
+  ```
+
+  The resulting `dist/spa/` folder can be served from any static hosting service or CDN. Because the router runs in **hash mode**, no server-side URL rewrite rules are required.
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Additional Commands
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+### Lint
+
+Run ESLint across all JavaScript and Vue files using the flat config defined in `eslint.config.js`. Fix issues before committing to keep the codebase consistent.
+
+<CodeGroup>
+  ```bash npm
+  npm run lint
+  ```
+
+  ```bash yarn
+  yarn lint
+  ```
+</CodeGroup>
+
+### Format
+
+Auto-format all source files with Prettier. The `.prettierrc.json` file at the project root defines the formatting rules applied to JS, Vue, SCSS, HTML, Markdown, and JSON files.
+
+<CodeGroup>
+  ```bash npm
+  npm run format
+  ```
+
+  ```bash yarn
+  yarn format
+  ```
+</CodeGroup>
+
+<Tip>
+  Add `npm run lint && npm run format` (or the `yarn` equivalents) as a pre-commit hook using a tool like [Husky](https://typicode.github.io/husky/) to enforce code quality automatically on every commit.
 </Tip>
+
+## Environment Summary
+
+| Tool | Minimum Version | Purpose |
+|---|---|---|
+| Node.js | 18 | JavaScript runtime |
+| npm | 6.13.4 | Package manager (alternative) |
+| Yarn | 1.21.1 | Package manager (alternative) |
+| `@quasar/cli` | 2.x | Dev server, build, prepare |
+| Backend API | — | `http://localhost:2101` |

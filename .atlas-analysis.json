@@ -1,0 +1,72 @@
+{
+  "projectType": "saas",
+  "projectName": "Lex Consultoría – Despacho Frontend",
+  "projectDescription": "A Vue 3 + Quasar SPA for a legal consultancy firm (Lex Consultoría), providing a public-facing landing page with service showcase and appointment booking, plus a protected admin dashboard for managing reservations.",
+  "theme": "luma",
+  "primaryColor": "#04b5fa",
+  "lightColor": "#06131d",
+  "darkColor": "#d2d2d4",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "project-structure"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "routing",
+              "authentication",
+              "api-integration"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/landing-page",
+              "features/appointment-booking",
+              "features/admin-dashboard"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/quasar-config",
+              "configuration/environment",
+              "configuration/theming"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Public landing page showcasing six legal service areas (Civil, Family, Mercantile, Criminal, Labor, Real Estate)",
+    "Appointment booking form with date/time picker that POSTs to the backend API",
+    "JWT-based authentication with login page and token stored in localStorage",
+    "Role-based access control via validateUser / ValidateSession helpers",
+    "Protected admin dashboard with filterable, searchable reservations table (view, confirm, modify, delete)",
+    "Quasar v2 component library with Line Awesome icons and Notify plugin",
+    "Axios boot file with global $api and $axios Vue properties",
+    "Hash-mode Vue Router with lazy-loaded routes"
+  ],
+  "publicApiSurface": [
+    "POST http://localhost:2101/api/lawyer/user/login",
+    "POST http://localhost:2101/api/form/reserve/create",
+    "POST http://localhost:2101/api/form/reserve/list/reservation-all",
+    "POST http://localhost:2101/api/form/reserve/list/reservation-true",
+    "POST http://localhost:2101/api/form/reserve/list/reservation-false",
+    "POST http://localhost:2101/api/form/reserve/accept/:id/reserve",
+    "POST http://localhost:2101/api/form/reserve/remove/reservation/:id",
+    "validateUser(data) — checks localStorage roles against required role",
+    "ValidateSession(res, router) — redirects to /login on 401/403",
+    "getDataUser() — retrieves current user + token from localStorage"
+  ]
+}

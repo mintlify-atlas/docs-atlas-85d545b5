@@ -1,0 +1,232 @@
+---
+title: "Theming and Design Tokens for Lex Consultoría UI"
+sidebarTitle: "Theming"
+description: "Complete guide to SCSS design tokens, color palette, Line Awesome icons, and global font imports that define the visual identity of the Despacho Frontend."
+---
+
+Quasar's theming system is built on SCSS variables that feed directly into the component library's own stylesheets. Every color, surface shade, and semantic state in the Despacho Frontend flows from a single file: `src/css/quasar.variables.scss`. Changing a value there ripples through every Quasar component that uses that token — buttons, badges, chips, alerts, and more — without touching individual component styles.
+
+---
+
+## Design token file
+
+The complete `src/css/quasar.variables.scss`:
+
+```scss
+// Quasar SCSS (& Sass) Variables
+// --------------------------------------------------
+// To customize the look and feel of this app, you can override
+// the Sass/SCSS variables found in Quasar's source Sass/SCSS files.
+
+// Check documentation for full list of Quasar variables
+
+// Your own variables (that are declared here) and Quasar's own
+// ones will be available out of the box in your .vue/.scss/.sass files
+
+// It's highly recommended to change the default colors
+// to match your app's branding.
+// Tip: Use the "Theme Builder" on Quasar's documentation website.
+
+$primary:   #1368c7;
+$secondary: #42b441;
+$accent:    #abe648;
+$buttom:    #ff7110;
+
+$dark:      #1d1d1d;
+$dark-page: #121212;
+
+$positive:  #21ba45;
+$negative:  #c10015;
+$info:      #31ccec;
+$warning:   #f2c037;
+```
+
+---
+
+## Color palette reference
+
+<CardGroup cols={2}>
+  <Card title="$primary — #1368c7" icon="palette">
+    The main brand blue used for primary buttons, active navigation indicators, links, and focus rings. This is the most visible token in the UI — update it to rebrand the entire application.
+  </Card>
+  <Card title="$secondary — #42b441" icon="palette">
+    A mid-range green used for secondary actions and supplementary highlights. Pairs with `$primary` to create a blue-and-green brand identity.
+  </Card>
+  <Card title="$accent — #abe648" icon="palette">
+    A bright lime accent for decorative highlights, badges, and special call-to-action elements that need to stand out from the primary green.
+  </Card>
+  <Card title="$buttom — #ff7110" icon="palette">
+    An orange used for high-urgency CTA elements. **Note:** this variable is named `$buttom` (not `$button`) — a typo preserved from the source file. Rename it with caution; any existing references in component styles must be updated simultaneously.
+  </Card>
+  <Card title="$dark — #1d1d1d" icon="moon">
+    The dark mode surface color, used for cards, drawers, and toolbars in dark-mode layouts. Near-black with a slightly warm undertone.
+  </Card>
+  <Card title="$dark-page — #121212" icon="moon">
+    The dark mode page background — darker than `$dark` to create a visible depth hierarchy between the page canvas and floating surfaces.
+  </Card>
+  <Card title="$positive — #21ba45" icon="check">
+    Semantic success state. Drives the color of success notifications (`$q.notify({ color: 'positive' })`), success badges, and positive form validation messages.
+  </Card>
+  <Card title="$negative — #c10015" icon="x">
+    Semantic error/danger state. Used for destructive action buttons, error banners, and failed validation indicators.
+  </Card>
+  <Card title="$info — #31ccec" icon="info">
+    A sky blue for informational messages and neutral status indicators. Use when a notification or badge should draw attention without implying urgency.
+  </Card>
+  <Card title="$warning — #f2c037" icon="warning">
+    A rich amber for warning states — permission issues, low-resource alerts, and caution notices that require attention but not immediate action.
+  </Card>
+</CardGroup>
+
+---
+
+## How Quasar maps tokens to component props
+
+Every SCSS variable listed above corresponds to a named color in Quasar's design system. You reference them by name (lowercase, no `$`) in component `color` props and CSS utility classes:
+
+```vue
+<!-- Primary action button -->
+<q-btn color="primary" label="Guardar expediente" />
+
+<!-- Destructive action button -->
+<q-btn color="negative" flat label="Eliminar" />
+
+<!-- Success badge on a status chip -->
+<q-chip color="positive" text-color="white" icon="las la-check">
+  Activo
+</q-chip>
+
+<!-- Warning banner -->
+<q-banner class="bg-warning text-dark">
+  Este expediente requiere documentación adicional.
+</q-banner>
+
+<!-- Line Awesome icon with a semantic color -->
+<q-icon color="info" name="las la-info-circle" size="1.5rem" />
+```
+
+<Tip>
+  Quasar also generates CSS utility classes for every color token — `bg-primary`, `text-secondary`, `bg-dark-page`, etc. — which you can apply directly in template markup without writing any custom CSS.
+</Tip>
+
+---
+
+## Overriding and extending the palette
+
+<Steps>
+  <Step title="Open quasar.variables.scss">
+    Navigate to `src/css/quasar.variables.scss`. This is the only file you need to edit for global color changes.
+  </Step>
+  <Step title="Change or add variables">
+    Modify any existing value or add new SCSS variables for project-specific tokens:
+    ```scss
+    $primary: #0a4f9e;        // darker brand blue for better contrast
+    $sidebar-width: 260px;    // project-specific layout token
+    ```
+  </Step>
+  <Step title="Rebuild the application">
+    Run `npm run build` (or `npm run dev` to see changes immediately in the dev server). Quasar reprocesses all component styles against the updated variables.
+  </Step>
+</Steps>
+
+<Tip>
+  The [Quasar Theme Builder](https://v2.quasar.dev/) at `https://v2.quasar.dev/` lets you pick colors interactively and preview how they render across all Quasar components before committing a change to the codebase. Use it to generate a harmonious palette and then copy the resulting SCSS variables directly into `quasar.variables.scss`.
+</Tip>
+
+---
+
+## Line Awesome icons
+
+The Line Awesome icon font is enabled in `quasar.config.js`:
+
+```js
+extras: ['line-awesome'],
+```
+
+This bundles the Line Awesome CSS and font files into the build output so icons are available without any CDN dependency. Reference icons using the `las` (solid), `lar` (regular), or `lab` (brands) prefixes:
+
+```vue
+<!-- Scales of justice — appropriate for a legal firm -->
+<q-icon name="las la-balance-scale" />
+
+<!-- User account icon in a toolbar -->
+<q-icon name="las la-user-tie" size="24px" color="primary" />
+
+<!-- Document icon for file listings -->
+<q-icon name="las la-file-contract" />
+
+<!-- Brand icon (brands prefix) -->
+<q-icon name="lab la-linkedin" />
+```
+
+<Note>
+  Line Awesome uses the same class-name conventions as Font Awesome 5, so any Font Awesome 5 icon name works if you substitute the `fa` prefix with `la`. Browse the full catalog at [icons8.com/line-awesome](https://icons8.com/line-awesome).
+</Note>
+
+---
+
+## Global stylesheet — app.scss
+
+`src/css/app.scss` is loaded via the `css` array in `quasar.config.js`:
+
+```js
+css: ['app.scss'],
+```
+
+This file is injected into the bundle before all component styles, making it the correct location for global resets, base typography, and CSS custom property declarations. The current `app.scss` imports five Google Fonts:
+
+```scss
+// app.scss — global styles in SCSS form
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+
+// Apply Orbitron to headings project-wide:
+h1, h2, h3 {
+  font-family: 'Orbitron', sans-serif;
+}
+```
+
+<Warning>
+  `app.scss` currently imports the `Permanent+Marker` font twice (two identical `@import` statements). This is a harmless duplicate but adds an unnecessary network request. Remove one of the duplicate imports to keep the file clean.
+</Warning>
+
+To add new global styles — for example, a base font size or a CSS custom property for the sidebar width — append them directly to `app.scss`:
+
+```scss
+:root {
+  --lex-sidebar-width: 260px;
+  --lex-header-height: 64px;
+}
+
+body {
+  font-size: 14px;
+}
+```
+
+---
+
+## Using colors in custom component styles
+
+Because `quasar.variables.scss` is processed at build time, any `.vue` file's `<style lang="scss">` block can import and use these variables directly:
+
+```vue
+<style lang="scss" scoped>
+.expediente-card {
+  border-left: 4px solid $primary;
+
+  &.vencido {
+    border-left-color: $negative;
+    background-color: rgba($negative, 0.05);
+  }
+
+  &.activo {
+    border-left-color: $positive;
+  }
+}
+</style>
+```
+
+<Note>
+  Quasar automatically makes `quasar.variables.scss` available in every component's SCSS scope — you do **not** need to manually `@import` the variables file. The Quasar CLI handles the injection.
+</Note>

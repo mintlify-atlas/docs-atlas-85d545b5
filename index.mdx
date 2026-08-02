@@ -1,20 +1,57 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "Lex Consultoría: Legal Firm Frontend Documentation"
+sidebarTitle: "Home"
+description: "Developer documentation for the Lex Consultoría Despacho Frontend — a Vue 3 + Quasar SPA with public booking and admin dashboard."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+Welcome to the developer documentation for **Lex Consultoría Despacho Frontend** — a Vue 3 and Quasar 2 single-page application built for a professional legal consultancy. This SPA powers both the public-facing website (service showcase and appointment booking) and a protected admin dashboard for managing client reservations.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Learn what the project does, its technology stack, and how the pieces fit together.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install dependencies and run the development server in under five minutes.
+  </Card>
+  <Card title="Project Structure" icon="folder-tree" href="/project-structure">
+    Understand the directory layout — pages, components, router, tools, and boot files.
+  </Card>
+  <Card title="Authentication" icon="lock" href="/authentication">
+    JWT login flow, role-based access control, and session utilities explained.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Landing Page" icon="globe" href="/features/landing-page">
+    Public homepage with six practice-area cards and an animated footer.
+  </Card>
+  <Card title="Appointment Booking" icon="calendar" href="/features/appointment-booking">
+    Reservation form that submits to the backend REST API with date/time selection.
+  </Card>
+  <Card title="Admin Dashboard" icon="table-columns" href="/features/admin-dashboard">
+    Protected table view for viewing, confirming, modifying, and deleting reservations.
+  </Card>
+  <Card title="API Integration" icon="plug" href="/api-integration">
+    Axios boot setup, global helpers, and all backend endpoint references.
+  </Card>
+</CardGroup>
+
+## Quick Navigation
+
+<CardGroup cols={3}>
+  <Card title="Routing" icon="route" href="/routing">
+    Vue Router hash-mode config and lazy-loaded route definitions.
+  </Card>
+  <Card title="Quasar Config" icon="gear" href="/configuration/quasar-config">
+    Boot files, plugins, build targets, and dev-server settings.
+  </Card>
+  <Card title="Theming" icon="palette" href="/configuration/theming">
+    SCSS variables, brand colors, and Quasar design tokens.
+  </Card>
+</CardGroup>
+
+<Note>
+This documentation covers the frontend SPA only. The backend API server (running on port `2101`) must be running separately for authentication and reservation features to work.
+</Note>

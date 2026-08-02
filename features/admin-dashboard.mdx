@@ -1,0 +1,283 @@
+---
+title: "Admin Dashboard — Manage Reservations at /dashboard"
+sidebarTitle: "Admin Dashboard"
+description: "Protected reservations management panel: access control, filtering, table columns, four row actions, inline search, and session-aware API communication with Bearer tokens."
+---
+
+The admin dashboard, rendered by `dashboardPage.vue` at the `/dashboard` route, gives authorized staff a full view of all reservation submissions made through the public booking form. Every API call is authenticated with a Bearer token extracted from `localStorage`, and every response is passed through `ValidateSession` to catch expired or invalid sessions before they cause silent failures. The page loads automatically on mount and supports real-time client-side search across client names and email addresses.
+
+---
+
+## Access Control
+
+The dashboard is **not** guarded by Vue Router navigation guards. Instead, protection is enforced at the data-layer: every function that touches the API first calls `getAuthHeaders()`, which internally invokes `validateUser({ rol: 1 })`.
+
+```js
+// src/pages/users/whoWeAre/dashboardPage.vue
+const getAuthHeaders = () => {
+  const user = validateUser({ rol: 1 })
+  if (!user) return router.push("/login")
+
+  const headers = new Headers()
+  headers.append("authorization", "Bearer " + user.token)
+  headers.append("Content-Type", "application/json")
+  return headers
+}
+```
+
+<Warning>
+  If `validateUser({ rol: 1 })` returns a falsy value — because the token is missing, expired, or the stored role does not match `1` — the user is immediately redirected to `/login` and the API call is aborted. No reservation data is ever fetched for unauthenticated visitors.
+</Warning>
+
+### Session Validation
+
+After each API response, `ValidateSession(data, router)` is called with the parsed JSON and the Vue Router instance. If the server returns a `401` or `403` status embedded in the response body, `ValidateSession` handles the redirect automatically:
+
+```js
+const data = await res.json()
+if (!ValidateSession(data, router)) return
+```
+
+This two-layer approach (`validateUser` before the request, `ValidateSession` after) ensures stale tokens are handled both proactively and reactively.
+
+---
+
+## Loading Reservations
+
+`cargarReservas(modo)` is called on `onMounted()` (defaulting to `'all'`) and again whenever a filter button is clicked. The `modo` argument determines which endpoint is targeted:
+
+<Accordion title="cargarReservas('all') — All reservations">
+  ```
+  POST http://localhost:2101/api/form/reserve/list/reservation-all
+  Authorization: Bearer <token>
+  Content-Type: application/json
+  ```
+  Returns every reservation in the system regardless of `reservation_accepted` status.
+</Accordion>
+
+<Accordion title="cargarReservas('true') — Accepted reservations">
+  ```
+  POST http://localhost:2101/api/form/reserve/list/reservation-true
+  Authorization: Bearer <token>
+  Content-Type: application/json
+  ```
+  Returns only reservations where `reservation_accepted === true`.
+</Accordion>
+
+<Accordion title="cargarReservas('false') — Pending reservations">
+  ```
+  POST http://localhost:2101/api/form/reserve/list/reservation-false
+  Authorization: Bearer <token>
+  Content-Type: application/json
+  ```
+  Returns only reservations where `reservation_accepted === false`.
+</Accordion>
+
+The filter buttons in the UI map to these modes directly:
+
+| Button label | `cargarReservas` argument |
+|---|---|
+| Todas | `'all'` |
+| Aceptadas | `'true'` |
+| Pendientes | `'false'` |
+
+---
+
+## Reservations Table
+
+Reservations are displayed in a `q-table` with `row-key="_id"`, a loading state controlled by `loading.value`, and rows sourced from the `filteredRows` computed property.
+
+### Table Columns
+
+| `name` | `label` | `field` | `align` |
+|---|---|---|---|
+| `full_name` | Nombre | `full_name` | `left` |
+| `email` | Email | `email` | `left` |
+| `required_service` | Servicio | `required_service` | center |
+| `preferred_date` | Fecha | `preferred_date` | center |
+| `preferred_hour` | Hora | `preferred_hour` | center |
+| `actions` | Acciones | `actions` | `center` |
+
+### Client-Side Search
+
+The search input (`q-input`, outlined, dense, clearable, rounded) is bound to the `search` ref. The `filteredRows` computed property filters `reservas` on every keystroke:
+
+```js
+// dashboardPage.vue — computed property
+const filteredRows = computed(() => {
+  if (!search.value) return reservas.value
+  return reservas.value.filter(
+    (r) =>
+      r.full_name.toLowerCase().includes(search.value.toLowerCase()) ||
+      r.email.toLowerCase().includes(search.value.toLowerCase()),
+  )
+})
+```
+
+Filtering is entirely client-side — no additional API call is made when the user types. The comparison is case-insensitive via `.toLowerCase()` on both the row value and the search term.
+
+---
+
+## Row Actions
+
+Each row in the `actions` column renders up to four `q-btn` elements (unelevated, rounded, dense). The **Confirmar** button is conditionally rendered only when `props.row.reservation_accepted === false`.
+
+### 1 — Ver (View Detail)
+
+Clicking **Ver** sets `detalle.value = row` and opens the `modalDetalle` dialog. The modal displays every field from the reservation:
+
+<CardGroup cols={2}>
+  <Card title="Fields shown" icon="list">
+    `full_name`, `email`, `phone`, `required_service`, `preferred_date`, `preferred_hour`, `additional_message` (falls back to *"Sin mensaje"* when empty)
+  </Card>
+  <Card title="Status chip" icon="circle">
+    A `q-chip` at the top of the modal shows the reservation state:  
+    — **Confirmada** (`color="green-7"`) when `reservation_accepted === true`  
+    — **Pendiente** (`color="orange-7"`) when `reservation_accepted === false`
+  </Card>
+</CardGroup>
+
+### 2 — Confirmar (Confirm Reservation)
+
+<Steps>
+  <Step title="Trigger">
+    Staff clicks **Confirmar** on any row where `reservation_accepted` is `false`. The button is hidden for already-confirmed reservations.
+  </Step>
+  <Step title="Build request">
+    `confirmarReserva(row)` calls `getAuthHeaders()` to obtain a valid Bearer token, then serializes the row's existing date and time:
+    ```js
+    const raw = JSON.stringify({
+      preferred_date: row.preferred_date,
+      preferred_hour: row.preferred_hour,
+    })
+    ```
+  </Step>
+  <Step title="Call API">
+    ```
+    POST http://localhost:2101/api/form/reserve/accept/:id/reserve
+    Authorization: Bearer <token>
+    Content-Type: application/json
+
+    { "preferred_date": "2025-09-15", "preferred_hour": "10:30 AM" }
+    ```
+    The `:id` segment is `row._id` from the table row.
+  </Step>
+  <Step title="Handle response">
+    `ValidateSession(data, router)` is called on the response. If the session is valid, `$q.notify({ type: 'positive', message: 'Reserva confirmada correctamente' })` is shown and `cargarReservas()` re-fetches the current list.
+  </Step>
+</Steps>
+
+### 3 — Modificar (Edit Date/Time)
+
+Clicking **Modificar** opens the `modalModificar` dialog pre-populated with the row's existing date and time:
+
+```js
+const abrirModificar = (row) => {
+  modificarData.value = {
+    id: row._id,
+    preferred_date: row.preferred_date,
+    preferred_hour: row.preferred_hour,
+  }
+  modalModificar.value = true
+}
+```
+
+The modal contains two `q-input` fields:
+- `preferred_date` — `type="date"`, outlined, dense
+- `preferred_hour` — `type="time"`, outlined, dense
+
+On **Guardar**, `confirmarModificacion()` calls the same `POST /api/form/reserve/accept/:id/reserve` endpoint with the new values, closes the modal on success, shows a positive notify, and re-fetches the list.
+
+<Tip>
+  The modify flow uses the same `/accept/:id/reserve` endpoint as confirm. The distinction between "modifying" and "confirming" is purely in the payload: Confirmar re-sends the original date/time to set `reservation_accepted = true`, while Modificar sends new date/time values.
+</Tip>
+
+### 4 — Eliminar (Delete)
+
+```js
+const eliminar = async (id) => {
+  try {
+    const headers = getAuthHeaders()
+    if (!headers) return
+
+    const response = await fetch(
+      `http://localhost:2101/api/form/reserve/remove/reservation/${id}`,
+      { method: "POST", headers },
+    )
+
+    console.log(await response.text())
+    cargarReservas()
+  } catch (error) {
+    console.error(error)
+  }
+}
+```
+
+```
+POST http://localhost:2101/api/form/reserve/remove/reservation/:id
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+No confirmation dialog is shown before deletion. The list is automatically refreshed by calling `cargarReservas()` after the request completes.
+
+<Warning>
+  Deletion is immediate and irreversible. There is no undo mechanism or soft-delete — the reservation is permanently removed from the backend. Consider adding a `q-dialog` confirmation prompt before calling `eliminar` in production.
+</Warning>
+
+---
+
+## API Reference
+
+All dashboard endpoints require a valid Bearer token in the `Authorization` header.
+
+<ResponseField name="reservation_accepted" type="boolean">
+  The primary status field on every reservation object. `true` means the reservation has been confirmed by staff; `false` means it is still pending review.
+</ResponseField>
+
+<ResponseField name="_id" type="string">
+  MongoDB ObjectId used as the `row-key` in `q-table` and as the `:id` path parameter in accept/remove endpoints.
+</ResponseField>
+
+<ResponseField name="full_name" type="string">
+  Client's full name as submitted through the public booking form.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  Client's email address.
+</ResponseField>
+
+<ResponseField name="phone" type="string">
+  Client's phone number.
+</ResponseField>
+
+<ResponseField name="required_service" type="string">
+  One of the six legal service areas: `Derecho civil`, `Derecho familiar`, `Derecho mercantil`, `Derecho penal`, `Derecho laboral`, or `Derecho inmobiliario`.
+</ResponseField>
+
+<ResponseField name="preferred_date" type="string">
+  Preferred consultation date in `YYYY-MM-DD` format.
+</ResponseField>
+
+<ResponseField name="preferred_hour" type="string">
+  Preferred consultation time in `H:MM AM/PM` format.
+</ResponseField>
+
+<ResponseField name="additional_message" type="string">
+  Optional message from the client. May be an empty string or absent.
+</ResponseField>
+
+---
+
+## Logout
+
+The **Cerrar sesión** button in the page header executes a one-liner that wipes all local storage and redirects to the public landing page:
+
+```js
+const logout = () => {
+  localStorage.clear()
+  router.push("/")
+}
+```
+
+This clears the stored token and user role, ensuring that subsequent visits to `/dashboard` will trigger the `validateUser` redirect back to `/login`.
