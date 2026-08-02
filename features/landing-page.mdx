@@ -1,7 +1,7 @@
 ---
 title: "Lex Consultoría Public Landing Page Overview"
 sidebarTitle: "Landing Page"
-description: "Explore the public-facing landing page: hero section, six legal service cards, animated footer, and the whoWeAre informational page at /info_who_we_are."
+description: "How the public-facing landing page works: hero section, six legal service cards, appointment booking form, and the animated IntersectionObserver footer."
 ---
 
 The Lex Consultoría landing page is the primary entry point for prospective clients. Served at the root path `/`, it is wrapped in `MainLayout.vue` and rendered by `startPage.vue` → `startComponent.vue`. Visitors are greeted with a bold hero section, a curated grid of the firm's six legal specialties, an inline appointment booking form, and a smooth-sliding footer that fades in only when the user scrolls to the bottom of the page — all without requiring a user account or login.
@@ -11,10 +11,10 @@ The Lex Consultoría landing page is the primary entry point for prospective cli
 Every public page is wrapped in `MainLayout.vue`, which provides a clean, white elevated header built with Quasar's `q-header` and `q-toolbar` components.
 
 <CardGroup cols={2}>
-  <Card title="Branding" icon="building-columns">
-    The toolbar displays a Bootstrap Icons **bank** SVG (`cdn.jsdelivr.net/npm/bootstrap-icons`) styled in Lex Consultoría blue (`#1368C7`), followed by the bold text **Lex Consultoría** at `font-weight: 600`.
+  <Card title="Branding" icon="building-columns" href="/features/landing-page">
+    The toolbar displays a Bootstrap Icons **bank** SVG (`cdn.jsdelivr.net/npm/bootstrap-icons`) styled in Lex Consultoría blue (`#1368C7`), followed by the bold text **Lex Consultoria** at `font-weight: 600`.
   </Card>
-  <Card title="Router Outlet" icon="arrow-right-arrow-left">
+  <Card title="Router Outlet" icon="arrow-right-arrow-left" href="/features/landing-page">
     Below the header, `<q-page-container>` houses a `<router-view />` that swaps child pages — `startPage`, `whoWeArePage`, and `dashboardPage` — without reloading the shell.
   </Card>
 </CardGroup>
@@ -51,7 +51,7 @@ The page opens with a full-width `q-card` (flat, bordered) that renders in a hor
 | Element | Value |
 |---|---|
 | Primary heading | **Expertos en Asesoría Legal** |
-| Sub-heading | *Más de 20 años de experiencia defendiendo tus derechos con profesionalismo y dedicación* |
+| Sub-heading | *Más de 20 años de experiencia defendiento tus derechos con profesionalismo y dedicación* |
 | Logo | `src/assets/logo/logo3.png`, displayed at `width: 500px` |
 
 ---
@@ -61,22 +61,22 @@ The page opens with a full-width `q-card` (flat, bordered) that renders in a hor
 Directly below the hero, the component renders the section heading **Nuestros servicios** and six hover-animated `q-card` elements (each `320 × 220 px`) in two rows of three. Each card displays a Line Awesome icon, a service name, and a one-line description.
 
 <CardGroup cols={3}>
-  <Card title="Derecho Civil" icon="balance-scale">
+  <Card title="Derecho Civil" icon="balance-scale" href="/features/appointment-booking">
     `las la-balance-scale` — Contratos, propiedades y asuntos civiles
   </Card>
-  <Card title="Derecho Familiar" icon="users">
+  <Card title="Derecho Familiar" icon="users" href="/features/appointment-booking">
     `las la-users` — Divorcios, custodia y herencias
   </Card>
-  <Card title="Derecho Mercantil" icon="briefcase">
+  <Card title="Derecho Mercantil" icon="briefcase" href="/features/appointment-booking">
     `las la-briefcase` — Empresas, sociedades y comercio
   </Card>
-  <Card title="Derecho Penal" icon="gavel">
+  <Card title="Derecho Penal" icon="gavel" href="/features/appointment-booking">
     `las la-gavel` — Defensa y representación legal
   </Card>
-  <Card title="Derecho Laboral" icon="id-card">
+  <Card title="Derecho Laboral" icon="id-card" href="/features/appointment-booking">
     `las la-id-card` — Contratos y conflictos laborales
   </Card>
-  <Card title="Derecho Inmobiliario" icon="home">
+  <Card title="Derecho Inmobiliario" icon="home" href="/features/appointment-booking">
     `las la-home` — Compra, venta y arrendamientos
   </Card>
 </CardGroup>
@@ -126,15 +126,15 @@ The observer is cleaned up in `onBeforeUnmount` to prevent memory leaks during r
 The footer itself is a three-column `bg-primary text-white` band with rounded top corners (`border-top-left-radius: 12px; border-top-right-radius: 12px`):
 
 <CardGroup cols={3}>
-  <Card title="Brand Column" icon="building-columns">
+  <Card title="Brand Column" icon="building-columns" href="/features/landing-page">
     Bootstrap Icons `bi-balance-scale` in yellow (`#F9D85B`), firm name **Lex Consultoría**, and the tagline *Defensa legal profesional con más de 20 años de experiencia.*
   </Card>
-  <Card title="Contact Column" icon="phone">
+  <Card title="Contact Column" icon="phone" href="/features/landing-page">
     **Phone:** +34 900 000 000  
     **Email:** info@lexconsultoria.com  
     **Location:** Madrid, España
   </Card>
-  <Card title="Hours Column" icon="clock">
+  <Card title="Hours Column" icon="clock" href="/features/landing-page">
     Lunes – Viernes: 9:00 – 19:00  
     Sábados: 10:00 – 14:00  
     Domingos: Cerrado
@@ -149,11 +149,11 @@ A thin white separator line (`border-bottom: 1px solid rgba(255,255,255,0.2)`) d
 
 ## Who We Are Page — `/info_who_we_are`
 
-The secondary public page, rendered by `whoWeAreComponent.vue`, presents the firm's identity through three structured `q-card` sections.
+The secondary public page, rendered by `whoWeAreComponent.vue`, presents the firm's identity through three structured `q-card` sections. Like `startComponent.vue`, it uses the identical `IntersectionObserver` + sentinel pattern to animate its own footer.
 
 <Tabs>
   <Tab title="About Header">
-    A top `q-card` with the heading **Quiénes Somos** and a paragraph introducing the firm's focus on professional legal services.
+    A top `q-card` with the heading **Quiénes Somos** and an introductory paragraph referencing the **TuKit** brand — this content is present in the current source and is pending update to reflect Lex Consultoría's legal services identity.
   </Tab>
   <Tab title="Mission & Vision">
     A two-column responsive row (`col-12 col-md-6`) containing:
@@ -162,10 +162,10 @@ The secondary public page, rendered by `whoWeAreComponent.vue`, presents the fir
     - **Nuestra Visión** — `las la-rocket` icon (40 px, primary color): *Ser la plataforma líder en diseño digital de uniformes y tipografías deportivas en Latinoamérica y el mundo.*
   </Tab>
   <Tab title="Why Choose Us">
-    A full-width `bg-primary text-white` card with heading **¿Por qué elegirnos?** and closing copy emphasizing the firm's commitment to each client's creative and legal needs.
+    A full-width `bg-primary text-white` card with heading **¿Por qué elegirnos?** and closing copy: *Porque creemos en la creatividad de cada diseñador y en la pasión de cada equipo. Con nosotros puedes transformar tus ideas en uniformes listos para brillar en la cancha.*
   </Tab>
 </Tabs>
 
 <Tip>
-  Like the landing page, `/info_who_we_are` also implements the IntersectionObserver + sentinel pattern for its own animated footer, using an identical `threshold: 0.1` configuration and the same `fade` CSS transition.
+  Like `startComponent.vue`, the `/info_who_we_are` page also implements the `IntersectionObserver` + sentinel pattern for its animated footer, using the same `threshold: 0.1` configuration and the same `fade` CSS transition (`opacity 0.6s`). The observer is cleaned up in `onBeforeUnmount` in both components.
 </Tip>

@@ -1,7 +1,7 @@
 ---
 title: "Quasar CLI Configuration for Lex Consultoría SPA"
 sidebarTitle: "Quasar Config"
-description: "A complete walkthrough of quasar.config.js — the single source of truth for build targets, plugins, dev server, and npm scripts in the Despacho Frontend."
+description: "Complete walkthrough of quasar.config.js — the single source of truth for build targets, plugins, dev server, and npm scripts in the Despacho Frontend."
 ---
 
 `quasar.config.js` is the nerve center of every Quasar CLI project. It replaces traditional Vite, Webpack, and PostCSS configuration files with a single unified export, so every build concern — from icon bundles to dev-server behavior to SSR port assignment — lives in one place. For Lex Consultoría's Despacho Frontend, the file exports a `defineConfig` callback that returns a plain object organized into a handful of logical sections, each one documented below.
@@ -50,7 +50,7 @@ Boot files are thin modules that run **before** the Vue app mounts. They live in
 css: ['app.scss'],
 ```
 
-`app.scss` is imported once at the top of the application bundle — before any component styles — making it the right home for CSS custom properties, Google Font imports, and any utility classes that must be available globally. The file resolves relative to `src/css/`.
+`app.scss` is imported once at the top of the application bundle — before any component styles — making it the right home for CSS custom properties, Google Font imports, and any utility classes that must be available globally. The file resolves relative to `src/css/`. See the [Theming](/configuration/theming) page for a full breakdown of the current font imports in `app.scss`.
 
 ---
 
@@ -62,7 +62,7 @@ extras: [
 ],
 ```
 
-The `extras` array instructs `@quasar/extras` to bundle the selected icon sets and fonts directly into the build output. Line Awesome is the only active icon library for Despacho Frontend; Material Icons and Roboto Font are commented out. Icons from this set are referenced with the `las` / `lab` prefixes, for example `name="las la-balance-scale"`.
+The `extras` array instructs `@quasar/extras` to bundle the selected icon sets and fonts directly into the build output. Line Awesome is the only active icon library for Despacho Frontend; Material Icons and Roboto Font are commented out. Icons from this set are referenced with the `las` / `lab` prefixes, for example `name="las la-balance-scale"`. See the [Theming](/configuration/theming) page for full icon usage examples.
 
 ---
 
@@ -90,23 +90,19 @@ build: {
 },
 ```
 
-<CardGroup cols={2}>
-  <Card title="Browser targets" icon="browser">
-    Vite transpiles and polyfills output for ES2022, Firefox 115, Chrome 115, and Safari 14. Anything unsupported by those baselines will be downleveled automatically.
-  </Card>
-  <Card title="Node target" icon="server">
-    SSR and Electron builds target the Node 20 runtime, matching the minimum Node version enforced in `package.json` engines.
-  </Card>
-  <Card title="Router mode: hash" icon="link">
-    `vueRouterMode: 'hash'` means all routes are prefixed with `#`. This removes the need for server-side URL rewriting and works out of the box on any static host.
-  </Card>
-  <Card title="ESLint via vite-plugin-checker" icon="check">
-    Lint errors surface as build-time overlays rather than silent warnings. The `{ server: false }` option disables the dev-server overlay — lint runs only during `quasar build`.
-  </Card>
-</CardGroup>
+| Setting | Value | Effect |
+|---------|-------|--------|
+| `target.browser` | `['es2022', 'firefox115', 'chrome115', 'safari14']` | Vite transpiles and polyfills output for these browser baselines. |
+| `target.node` | `'node20'` | SSR and Electron builds target the Node 20 runtime. |
+| `vueRouterMode` | `'hash'` | All routes use `#` prefix — no server-side URL rewriting required. |
+| `vitePlugins` | `vite-plugin-checker` with `{ server: false }` | ESLint surfaces build-time errors; overlay disabled during dev server. |
 
 <Note>
   The third element in the `vitePlugins` tuple — `{ server: false }` — is the vite-plugin-checker **options** object. Setting `server: false` means ESLint runs only when you execute `quasar build`, not during `quasar dev`. To enable real-time lint feedback in the dev server, change it to `{ server: true }`.
+</Note>
+
+<Note>
+  `vueRouterMode: 'hash'` works out of the box on any static host. If you switch to `'history'` mode, your server must redirect all requests to `index.html` to avoid 404 errors on direct URL access.
 </Note>
 
 ---
@@ -218,7 +214,7 @@ Executes ESLint using the flat config in `eslint.config.js`, which composes rule
 npm run format
 # internally: prettier --write "**/*.{js,vue,scss,html,md,json}" --ignore-path .gitignore
 ```
-Rewrites all eligible files in place according to `.prettierrc.json` (no semicolons, print width 100, single quotes). Files listed in `.gitignore` are skipped.
+Rewrites all eligible files in place according to `.prettierrc.json` (`semi: false`, `printWidth: 100`). Files listed in `.gitignore` are skipped.
 </Accordion>
 
 <Accordion title="postinstall — prepare Quasar after install">
@@ -250,3 +246,19 @@ Currently a no-op that exits cleanly with code 0. Replace with your test runner 
 <Warning>
   Node versions below 18 are not supported. Using an unsupported version may cause `quasar prepare` to fail silently or produce corrupt type definitions in `.quasar/`.
 </Warning>
+
+---
+
+## Related pages
+
+<CardGroup cols={3}>
+  <Card title="Environment Config" icon="gear" href="/configuration/environment">
+    Configure the API base URL and inject runtime variables via `build.env` and dotenv.
+  </Card>
+  <Card title="Theming" icon="palette" href="/configuration/theming">
+    SCSS design tokens, color palette, and Line Awesome icon usage.
+  </Card>
+  <Card title="Project Structure" icon="folder" href="/project-structure">
+    How source files, boot files, and assets are organized in the repository.
+  </Card>
+</CardGroup>

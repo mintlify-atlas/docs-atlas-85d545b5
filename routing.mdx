@@ -1,7 +1,7 @@
 ---
-title: "Vue Router 4 Configuration and Routes in Despacho Frontend"
+title: "Vue Router 4 Hash-Mode Routes in Despacho Frontend"
 sidebarTitle: "Routing"
-description: "Deep dive into hash-mode routing, the defineRouter factory, lazy-loaded route chunks, and the MainLayout nesting pattern used across the SPA."
+description: "Hash-mode routing setup, the defineRouter factory, lazy-loaded route chunks, and the MainLayout nesting pattern used across the SPA."
 ---
 
 Lex Consultoría's frontend uses **Vue Router 4** in **hash mode**, meaning every URL is prefixed with `#` (e.g., `http://localhost:5173/#/dashboard`). Hash mode was chosen deliberately: it requires zero server-side configuration because the browser never sends the fragment portion of the URL to the server, making the app deployable on any static file host without rewrite rules.
@@ -105,22 +105,22 @@ export default routes
 ## Route Reference
 
 <CardGroup cols={2}>
-  <Card title="/signUp" icon="user-plus">
+  <Card title="/signUp" icon="user-plus" href="introduction">
     Registration page. Rendered **outside** `MainLayout` — no navigation bar or shared shell. Chunk name: `SIGNUP`.
   </Card>
-  <Card title="/signIn" icon="lock">
+  <Card title="/signIn" icon="lock" href="authentication">
     Login page. Also standalone, outside `MainLayout`. Displays the `signInComponent` form against a full-screen background image. Chunk name: `SIGNIN`.
   </Card>
-  <Card title="/ (empty path)" icon="house">
+  <Card title="/ (empty path)" icon="house" href="features/landing-page">
     Landing / start page rendered **inside** `MainLayout`. Matched when the path is exactly `/`. Chunk name: `START`.
   </Card>
-  <Card title="/info_who_we_are" icon="circle-info">
+  <Card title="/info_who_we_are" icon="circle-info" href="features/landing-page">
     "Who We Are" informational page, rendered inside `MainLayout`. Chunk name: `WHO_WE_ARE`.
   </Card>
-  <Card title="/dashboard" icon="table-columns">
+  <Card title="/dashboard" icon="table-columns" href="features/admin-dashboard">
     Admin reservations dashboard, rendered inside `MainLayout`. Intended for users with roles 1 or 2. Chunk name: `DASHBOARD`.
   </Card>
-  <Card title="/:catchAll(.*)*" icon="triangle-exclamation">
+  <Card title="/:catchAll(.*)*" icon="triangle-exclamation" href="introduction">
     Catch-all 404 handler. The `.*` pattern with the `*` quantifier matches any path not claimed by a preceding route. Renders `ErrorNotFound.vue`.
   </Card>
 </CardGroup>
@@ -131,7 +131,7 @@ export default routes
 
 The three main application pages (`/`, `/info_who_we_are`, `/dashboard`) are declared as **children** of the root `/` route, whose component is `MainLayout.vue`. This is Vue Router's nested route pattern: the parent component acts as a shell and renders child route components inside a `<router-view />` outlet.
 
-```
+```text
 App.vue
 └── <router-view>              ← top-level outlet
     ├── signUpPage.vue         ← /signUp  (no layout)

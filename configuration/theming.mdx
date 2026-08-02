@@ -45,38 +45,24 @@ $warning:   #f2c037;
 
 ## Color palette reference
 
-<CardGroup cols={2}>
-  <Card title="$primary — #1368c7" icon="palette">
-    The main brand blue used for primary buttons, active navigation indicators, links, and focus rings. This is the most visible token in the UI — update it to rebrand the entire application.
-  </Card>
-  <Card title="$secondary — #42b441" icon="palette">
-    A mid-range green used for secondary actions and supplementary highlights. Pairs with `$primary` to create a blue-and-green brand identity.
-  </Card>
-  <Card title="$accent — #abe648" icon="palette">
-    A bright lime accent for decorative highlights, badges, and special call-to-action elements that need to stand out from the primary green.
-  </Card>
-  <Card title="$buttom — #ff7110" icon="palette">
-    An orange used for high-urgency CTA elements. **Note:** this variable is named `$buttom` (not `$button`) — a typo preserved from the source file. Rename it with caution; any existing references in component styles must be updated simultaneously.
-  </Card>
-  <Card title="$dark — #1d1d1d" icon="moon">
-    The dark mode surface color, used for cards, drawers, and toolbars in dark-mode layouts. Near-black with a slightly warm undertone.
-  </Card>
-  <Card title="$dark-page — #121212" icon="moon">
-    The dark mode page background — darker than `$dark` to create a visible depth hierarchy between the page canvas and floating surfaces.
-  </Card>
-  <Card title="$positive — #21ba45" icon="check">
-    Semantic success state. Drives the color of success notifications (`$q.notify({ color: 'positive' })`), success badges, and positive form validation messages.
-  </Card>
-  <Card title="$negative — #c10015" icon="x">
-    Semantic error/danger state. Used for destructive action buttons, error banners, and failed validation indicators.
-  </Card>
-  <Card title="$info — #31ccec" icon="info">
-    A sky blue for informational messages and neutral status indicators. Use when a notification or badge should draw attention without implying urgency.
-  </Card>
-  <Card title="$warning — #f2c037" icon="warning">
-    A rich amber for warning states — permission issues, low-resource alerts, and caution notices that require attention but not immediate action.
-  </Card>
-</CardGroup>
+All ten SCSS variables and their roles in the UI:
+
+| Variable | Hex value | Role |
+|----------|-----------|------|
+| `$primary` | `#1368c7` | Main brand blue — primary buttons, active nav, links, focus rings |
+| `$secondary` | `#42b441` | Mid-range green — secondary actions and supplementary highlights |
+| `$accent` | `#abe648` | Bright lime — decorative badges and high-visibility CTA elements |
+| `$buttom` | `#ff7110` | Orange — high-urgency CTA elements (**note:** typo in source, not `$button`) |
+| `$dark` | `#1d1d1d` | Dark mode surface color for cards, drawers, and toolbars |
+| `$dark-page` | `#121212` | Dark mode page background — darker than `$dark` for depth hierarchy |
+| `$positive` | `#21ba45` | Semantic success — success notifications, badges, form validation |
+| `$negative` | `#c10015` | Semantic error/danger — destructive buttons, error banners |
+| `$info` | `#31ccec` | Sky blue — informational messages and neutral status indicators |
+| `$warning` | `#f2c037` | Amber — warnings, permission issues, and caution notices |
+
+<Warning>
+  The orange variable is named `$buttom` — not `$button`. This is a typo carried over from the source file. Do not rename it without also updating every reference in component styles simultaneously, or Quasar's component stylesheet references will break.
+</Warning>
 
 ---
 
@@ -130,7 +116,7 @@ Every SCSS variable listed above corresponds to a named color in Quasar's design
 </Steps>
 
 <Tip>
-  The [Quasar Theme Builder](https://v2.quasar.dev/) at `https://v2.quasar.dev/` lets you pick colors interactively and preview how they render across all Quasar components before committing a change to the codebase. Use it to generate a harmonious palette and then copy the resulting SCSS variables directly into `quasar.variables.scss`.
+  The [Quasar Theme Builder](https://v2.quasar.dev/) lets you pick colors interactively and preview how they render across all Quasar components before committing a change to the codebase. Use it to generate a harmonious palette and then copy the resulting SCSS variables directly into `quasar.variables.scss`.
 </Tip>
 
 ---
@@ -173,22 +159,23 @@ This bundles the Line Awesome CSS and font files into the build output so icons 
 css: ['app.scss'],
 ```
 
-This file is injected into the bundle before all component styles, making it the correct location for global resets, base typography, and CSS custom property declarations. The current `app.scss` imports five Google Fonts:
+This file is injected into the bundle before all component styles, making it the correct location for global resets, base typography, and CSS custom property declarations. The current `app.scss` imports four Google Fonts (with one duplicate import):
 
 ```scss
-// app.scss — global styles in SCSS form
+// src/css/app.scss — global styles in SCSS form
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght,ELSH,ELXP@100..900,86.7,85&display=swap');
+
 @import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+
 @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
 
-// Apply Orbitron to headings project-wide:
-h1, h2, h3 {
-  font-family: 'Orbitron', sans-serif;
-}
+@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
 ```
 
 <Warning>
-  `app.scss` currently imports the `Permanent+Marker` font twice (two identical `@import` statements). This is a harmless duplicate but adds an unnecessary network request. Remove one of the duplicate imports to keep the file clean.
+  `app.scss` imports `Permanent+Marker` twice (two identical `@import` statements). This is a harmless duplicate but adds an unnecessary network request on every page load. Remove one of the duplicate imports to keep the file clean.
 </Warning>
 
 To add new global styles — for example, a base font size or a CSS custom property for the sidebar width — append them directly to `app.scss`:
@@ -230,3 +217,19 @@ Because `quasar.variables.scss` is processed at build time, any `.vue` file's `<
 <Note>
   Quasar automatically makes `quasar.variables.scss` available in every component's SCSS scope — you do **not** need to manually `@import` the variables file. The Quasar CLI handles the injection.
 </Note>
+
+---
+
+## Related pages
+
+<CardGroup cols={3}>
+  <Card title="Quasar Config" icon="gear" href="/configuration/quasar-config">
+    Full reference for `quasar.config.js` including boot, extras, and build settings.
+  </Card>
+  <Card title="Environment Config" icon="server" href="/configuration/environment">
+    Configure the API base URL and inject runtime variables via `build.env` and dotenv.
+  </Card>
+  <Card title="Project Structure" icon="folder" href="/project-structure">
+    How source files, CSS, and assets are organized in the repository.
+  </Card>
+</CardGroup>

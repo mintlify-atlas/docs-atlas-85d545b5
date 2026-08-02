@@ -1,7 +1,7 @@
 ---
 title: "Environment and API Configuration for Despacho Frontend"
 sidebarTitle: "Environment"
-description: "How Lex Consultoría's frontend connects to the backend API, manages base URLs across environments, and injects runtime variables via Quasar's build.env and dotenv."
+description: "How the Despacho Frontend connects to the backend API, manages base URLs per environment, and injects runtime variables via Quasar's build.env and dotenv."
 ---
 
 The Despacho Frontend communicates with its backend through Axios, which is initialized once at startup by the `src/boot/axios.js` boot file. Understanding where the API base URL lives — and how to change it per environment — is essential before deploying to staging or production. This page explains the current setup, its known inconsistency, and two patterns for proper environment-based configuration.
@@ -47,7 +47,7 @@ const response = await api.get('/expedientes')
 ## Current base URL mismatch
 
 <Warning>
-  The `baseURL` in `src/boot/axios.js` is set to `'https://api.example.com'` — a placeholder that does not point to a real server. Meanwhile, component-level `fetch()` calls throughout the project use `http://localhost:2101` directly (hardcoded). This means the shared `api` instance is effectively unused in those components. Before deploying, you must reconcile these two approaches by adopting a single, environment-driven base URL.
+  **Action required before any deployment.** The `baseURL` in `src/boot/axios.js` is set to `'https://api.example.com'` — a placeholder that does not point to a real server. Meanwhile, component-level `fetch()` calls in files such as `signInComponent.vue`, `startComponent.vue`, and `dashboardPage.vue` use `http://localhost:2101` directly (hardcoded). This means the shared `api` instance is effectively unused in those components. Before deploying, you must reconcile these two approaches by adopting a single, environment-driven base URL. Follow the steps in the next section to fix this cleanly.
 </Warning>
 
 ---
@@ -56,9 +56,10 @@ const response = await api.get('/expedientes')
 
 ### Option 1 — Edit the boot file directly
 
-The simplest approach for a single-environment setup is to update the `baseURL` string in `src/boot/axios.js`:
+The simplest approach for a single-environment setup is to update the `baseURL` string in `src/boot/axios.js`, and replace the hardcoded `fetch('http://localhost:2101/...')` calls in components with `api.get('...')`:
 
 ```js
+// src/boot/axios.js
 const api = axios.create({ baseURL: 'http://localhost:2101' })
 ```
 
@@ -66,7 +67,7 @@ This works but requires a manual edit for every deployment target (local, stagin
 
 ### Option 2 — Quasar `build.env` injection (recommended)
 
-Quasar can inject environment variables at build time using the `build.env` key in `quasar.config.js`. Combined with `dotenv`, this gives you a clean, per-environment configuration without touching source files.
+Quasar can inject environment variables at build time using the `build.env` key in `quasar.config.js`. Combined with `dotenv` (already a runtime dependency), this gives you a clean, per-environment configuration without touching source files.
 
 **Step 1 — Add `build.env` to `quasar.config.js`:**
 
@@ -93,7 +94,20 @@ export default defineConfig(() => {
 const api = axios.create({ baseURL: process.env.API_URL })
 ```
 
-**Step 3 — Create a `.env` file in the project root:**
+**Step 3 — Replace hardcoded `fetch` calls in components:**
+
+Any component that currently calls `fetch('http://localhost:2101/...')` directly should be updated to use the shared `api` instance instead:
+
+```js
+// Before (hardcoded)
+const res = await fetch('http://localhost:2101/auth/login', { method: 'POST', ... })
+
+// After (uses boot-file instance driven by API_URL)
+import { api } from 'src/boot/axios'
+const res = await api.post('/auth/login', payload)
+```
+
+**Step 4 — Create a `.env` file in the project root:**
 
 ```ini
 # .env  (never commit secrets — add .env to .gitignore)
@@ -101,6 +115,14 @@ API_URL=http://localhost:2101
 ```
 
 Values in `build.env` are statically replaced by Vite at bundle time (similar to `define` in `vite.config.js`), so `process.env.API_URL` becomes an inline string in the production bundle.
+
+---
+
+## No `.env` file exists yet
+
+<Note>
+  The project does **not** currently include a `.env` or `.env.example` file. There are no pre-defined environment variables in the repository. The `build.env` pattern described above is how you create environment variable support from scratch — the only requirement is that `dotenv` is imported in `quasar.config.js` and a `.env` file is added to the project root. The `dotenv` package is already installed as a production dependency (`"dotenv": "^17.2.0"` in `package.json`), so no additional installation is needed.
+</Note>
 
 ---
 
@@ -129,7 +151,7 @@ API_URL=https://api.lexconsultoria.mx
 To load a specific file during build, pass the variable inline or source the file before running Quasar:
 
 ```bash
-# Linux / macOS
+# Linux / macOS — inline variable
 API_URL=https://api.staging.lexconsultoria.mx quasar build
 
 # Or using a .env file with dotenv-cli
@@ -140,7 +162,7 @@ npx dotenv -e .env.staging -- quasar build
 
 ## The `dotenv` dependency
 
-`dotenv` is already listed as a production dependency in `package.json` (`"dotenv": "^17.2.0"`). To activate it inside `quasar.config.js`, import it at the top of the file before reading `process.env`:
+`dotenv` is already listed as a **production** dependency in `package.json` (`"dotenv": "^17.2.0"`). To activate it inside `quasar.config.js`, import it at the top of the file before reading `process.env`:
 
 ```js
 import 'dotenv/config'
@@ -157,38 +179,15 @@ import 'dotenv/config'
 
 The project's `package.json` declares the following engine constraints:
 
-<CardGroup cols={3}>
-  <Card title="Node.js" icon="server">
-    `^28 || ^26 || ^24 || ^22 || ^20 || ^18`
-    — Node 18 is the minimum supported version.
-  </Card>
-  <Card title="npm" icon="box">
-    `>= 6.13.4`
-    — Required to support the `postinstall` script and workspace features.
-  </Card>
-  <Card title="Yarn" icon="yarn">
-    `>= 1.21.1`
-    — Minimum Yarn classic version; Yarn Berry is untested with this project.
-  </Card>
-</CardGroup>
+| Runtime | Required version |
+|---------|-----------------|
+| Node.js | `^28 \|\| ^26 \|\| ^24 \|\| ^22 \|\| ^20 \|\| ^18` |
+| npm     | `>= 6.13.4` |
+| Yarn    | `>= 1.21.1` |
 
----
-
-## Registry configuration
-
-If your organization uses a private npm registry or mirrors, check the project root for a `.npmrc` file. A typical entry looks like:
-
-```ini
-registry=https://registry.npmjs.org/
-```
-
-You can also scope private packages to a separate registry:
-
-```ini
-@lexconsultoria:registry=https://npm.lexconsultoria.mx/
-```
-
-Quasar CLI and its extras are published to the public npm registry, so no additional configuration is needed for standard installs.
+<Warning>
+  Node versions below 18 are not supported. Using an unsupported version may cause `quasar prepare` to fail silently.
+</Warning>
 
 ---
 
@@ -198,6 +197,21 @@ Quasar CLI and its extras are published to the public npm registry, so no additi
 |------|---------|
 | `src/boot/axios.js` | Creates the shared Axios instance; set `baseURL` here |
 | `quasar.config.js` → `build.env` | Injects env variables as build-time constants |
-| `.env` | Local variable overrides; never commit secrets |
+| `.env` | Local variable overrides; create this file — never commit secrets |
 | `package.json` → `engines` | Enforces Node/npm/Yarn version constraints |
-| `.npmrc` | Registry and scope configuration for npm |
+
+---
+
+## Related pages
+
+<CardGroup cols={3}>
+  <Card title="Quasar Config" icon="gear" href="/configuration/quasar-config">
+    Full reference for `quasar.config.js` including boot, build, and dev server settings.
+  </Card>
+  <Card title="API Integration" icon="plug" href="/api-integration">
+    How components call the backend, authentication headers, and response handling patterns.
+  </Card>
+  <Card title="Theming" icon="palette" href="/configuration/theming">
+    SCSS design tokens, color palette, and Line Awesome icon usage.
+  </Card>
+</CardGroup>

@@ -1,7 +1,7 @@
 ---
-title: "Axios Setup and Backend API Endpoints for Despacho Frontend"
+title: "Axios Boot File and REST API Endpoints for Despacho Frontend"
 sidebarTitle: "API Integration"
-description: "How the Axios boot file registers global HTTP clients, the difference between $api and $axios, and full reference for every REST endpoint in the reservations backend."
+description: "How the Axios boot file registers global HTTP clients, the $api vs $axios distinction, and a complete reference for every REST endpoint in the backend."
 ---
 
 Lex Consultoría's SPA communicates with a Node.js REST backend through the browser's native `fetch` API and through Axios — both pointing at the same base URL. Axios is registered during Quasar's boot phase so it is available globally across all Vue components without any per-file import. The backend exposes two groups of endpoints: unauthenticated endpoints for public-facing forms and auth-gated endpoints for the admin dashboard.
@@ -50,10 +50,10 @@ boot: ["axios"],
 ## `$api` vs `$axios`
 
 <CardGroup cols={2}>
-  <Card title="$api" icon="plug">
+  <Card title="$api" icon="plug" href="api-integration">
     An Axios instance pre-configured with `baseURL`. Use this for all requests to the Despacho backend — you only need to supply the path (e.g., `/api/lawyer/user/login`) rather than the full URL. Access it as `this.$api` (Options API) or import `{ api }` from `src/boot/axios.js` (Composition API / script setup).
   </Card>
-  <Card title="$axios" icon="circle-nodes">
+  <Card title="$axios" icon="circle-nodes" href="api-integration">
     The raw, unmodified Axios constructor. Useful when you need to call a **third-party URL** that does not share the app's base URL, or when you want to create an additional custom Axios instance with different interceptors or headers.
   </Card>
 </CardGroup>
@@ -214,7 +214,7 @@ const { data } = await api.post('/api/form/reserve/list/reservation-all', {}, {
 
 All endpoints in this group require a valid JWT in the `authorization` header:
 
-```
+```http
 authorization: Bearer <token>
 ```
 

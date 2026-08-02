@@ -1,7 +1,7 @@
 ---
-title: "JWT Authentication Flow and Role-Based Guards in Despacho Frontend"
+title: "JWT Auth Flow and Role-Based Guards in Despacho Frontend"
 sidebarTitle: "Authentication"
-description: "How login, token storage, role validation, and session expiry are handled across the Vue 3 SPA — including the three utility functions in src/tools/User.js."
+description: "How login, token storage, role validation, and session expiry work in the Vue 3 SPA — covering the three utility functions in src/tools/User.js."
 ---
 
 Lex Consultoría's frontend implements a **JWT-based authentication flow**: the user submits credentials to a REST endpoint, the server returns a signed token, and the client stores that token in `localStorage` for inclusion in all subsequent protected API calls. Three utility functions in `src/tools/User.js` — `validateUser`, `ValidateSession`, and `getDataUser` — centralize all session logic so no page needs to re-implement token parsing or role checking from scratch.
@@ -82,7 +82,7 @@ Every user object stored under `localStorage.getItem("user")` includes a `roles`
 |-------|------|-------------|
 | `1` | `usuario` | Standard authenticated user. Passes role checks when rol `1` is required. |
 | `2` | `admin` | Administrator. **Bypasses all role checks** — `validateUser` returns the user+token object immediately without inspecting allowed roles. |
-| `4` | `Invitado` | Guest. Default role applied when `localStorage` contains no user entry. |
+| `4` | `Invitado` | Guest. Default role applied by `getDataUser` when `localStorage` contains no user entry. |
 
 ---
 
@@ -204,9 +204,21 @@ export const getDataUser = () => {
 
 ---
 
-## Guest Fallback
+## Guest Fallbacks
 
-When `localStorage` contains no `"user"` entry both `validateUser` and `getDataUser` fall back to a built-in guest object:
+Each function has its own built-in fallback for when `localStorage` contains no `"user"` entry.
+
+`validateUser` uses a minimal fallback with role value `"1"` (`usuario`):
+
+```json
+{
+  "id": "1",
+  "name": "Invitado",
+  "roles": [{ "name": "usuario", "value": "1" }]
+}
+```
+
+`getDataUser` uses a richer fallback with role value `"4"` (`Invitado`):
 
 ```json
 {
@@ -220,7 +232,9 @@ When `localStorage` contains no `"user"` entry both `validateUser` and `getDataU
 }
 ```
 
-A guest user has role value `4`. Any route guard or API call that requires role `1` (standard user) or `2` (admin) will receive `false` from `validateUser` and should redirect accordingly.
+<Note>
+  Because `validateUser`'s fallback carries role value `"1"`, an unauthenticated visitor will pass a `{ rol: 1 }` check when no `"user"` key is present in `localStorage`. Always ensure protected pages set the user entry during sign-in so that the actual authenticated role is used for all subsequent checks.
+</Note>
 
 ---
 
@@ -249,14 +263,23 @@ const cargarReservas = async (modo = "all") => {
   const headers = getAuthHeaders()
   if (!headers) return
 
-  const url = "http://localhost:2101/api/form/reserve/list/reservation-all"
+  let url = ""
 
-  const res = await fetch(url, { method: "POST", headers })
-  const data = await res.json()
+  if (modo === "all")   url = "http://localhost:2101/api/form/reserve/list/reservation-all"
+  if (modo === "true")  url = "http://localhost:2101/api/form/reserve/list/reservation-true"
+  if (modo === "false") url = "http://localhost:2101/api/form/reserve/list/reservation-false"
 
-  if (!ValidateSession(data, router)) return   // ← session check
+  try {
+    const res = await fetch(url, { method: "POST", headers })
+    const data = await res.json()
 
-  reservas.value = data?.data || []
+    if (!ValidateSession(data, router)) return   // ← session check
+
+    reservas.value = data?.data || []
+  } catch (e) {
+    console.error("Error cargando reservas:", e)
+  }
+
   loading.value = false
 }
 ```

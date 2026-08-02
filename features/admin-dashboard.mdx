@@ -31,7 +31,7 @@ const getAuthHeaders = () => {
 
 ### Session Validation
 
-After each API response, `ValidateSession(data, router)` is called with the parsed JSON and the Vue Router instance. If the server returns a `401` or `403` status embedded in the response body, `ValidateSession` handles the redirect automatically:
+After each API response, `ValidateSession(data, router)` is called with the parsed JSON and the Vue Router instance. If the server returns a `401` or `403` status code embedded in the response body, `ValidateSession` clears `localStorage` and redirects to `/login` automatically:
 
 ```js
 const data = await res.json()
@@ -127,10 +127,10 @@ Each row in the `actions` column renders up to four `q-btn` elements (unelevated
 Clicking **Ver** sets `detalle.value = row` and opens the `modalDetalle` dialog. The modal displays every field from the reservation:
 
 <CardGroup cols={2}>
-  <Card title="Fields shown" icon="list">
+  <Card title="Fields shown" icon="list" href="/features/admin-dashboard">
     `full_name`, `email`, `phone`, `required_service`, `preferred_date`, `preferred_hour`, `additional_message` (falls back to *"Sin mensaje"* when empty)
   </Card>
-  <Card title="Status chip" icon="circle">
+  <Card title="Status chip" icon="circle" href="/features/admin-dashboard">
     A `q-chip` at the top of the modal shows the reservation state:  
     — **Confirmada** (`color="green-7"`) when `reservation_accepted === true`  
     — **Pendiente** (`color="orange-7"`) when `reservation_accepted === false`
@@ -186,7 +186,7 @@ The modal contains two `q-input` fields:
 - `preferred_date` — `type="date"`, outlined, dense
 - `preferred_hour` — `type="time"`, outlined, dense
 
-On **Guardar**, `confirmarModificacion()` calls the same `POST /api/form/reserve/accept/:id/reserve` endpoint with the new values, closes the modal on success, shows a positive notify, and re-fetches the list.
+On **Guardar**, `confirmarModificacion()` calls the same `POST /api/form/reserve/accept/:id/reserve` endpoint with the new values, closes the modal on success, shows a positive notify (`"Reserva modificada correctamente"`), and re-fetches the list.
 
 <Tip>
   The modify flow uses the same `/accept/:id/reserve` endpoint as confirm. The distinction between "modifying" and "confirming" is purely in the payload: Confirmar re-sends the original date/time to set `reservation_accepted = true`, while Modificar sends new date/time values.
@@ -260,7 +260,7 @@ All dashboard endpoints require a valid Bearer token in the `Authorization` head
 </ResponseField>
 
 <ResponseField name="preferred_hour" type="string">
-  Preferred consultation time in `H:MM AM/PM` format.
+  Preferred consultation time in `H:MM AM/PM` format (e.g., `"10:30 AM"`).
 </ResponseField>
 
 <ResponseField name="additional_message" type="string">
